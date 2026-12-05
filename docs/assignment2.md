@@ -14,7 +14,9 @@ The slice contains parameter definitions of amount, accountBalance, student, day
 
 ### Deposit: definition-clear DU paths
 
-The declaration at 35 is not an initialized definition. There are eight reaching definitions (42, 44, 48, 50, 56, 58, 62, 64), all with a computational use at 70. Each DU segment is `definition → join(s) → 70`, with no intervening redefinition. Predicate prefixes in the table make each segment reachable; line 72 returns the result. The DU segments themselves have no decisions or loops. D01–D08 cover every such segment and its defining statement.
+Line 35 declares `interestPercentage` without assigning it. Each of the eight rate assignments reaches the computational use at line 70 along a single definition-clear path. After the assignment, control rejoins at the end of the balance, amount, and student conditionals without another assignment or predicate. The predicate prefix in each test row shows how execution reaches the definition. Line 72 returns the product. D01–D08 exercise all eight definitions and all eight paths to line 70.
+
+Each balance pair (D01/D02, D03/D04, D05/D06, D07/D08) compares equality with one cent above the cutoff while holding the deposit and student status fixed. D03/D09 and D07/D10 do the same for the $100 and $500 deposit cutoffs while holding balance and student status fixed. These two pairs exercise opposite outcomes of the amount predicates at lines 39 and 54. Expected fees use the specified rate times the amount without rounding, including the fractional cents in D09 and D10.
 
 ### Transfer: CFG and basis paths
 
@@ -57,14 +59,16 @@ The transfer test and CSV originate from the team’s `test_transfer` branch (co
 
 | ID | Amount | Balance | Student | Expected fee | Definition → use | Predicate prefix |
 |---|---:|---:|---|---:|---|---|
-|D01|200|1001|True|2|42 → 70|37T,39T,41T|
+|D01|200|1000.01|True|2|42 → 70|37T,39T,41T|
 |D02|200|1000|True|1|44 → 70|37T,39T,41F|
-|D03|100|5001|True|0.5|48 → 70|37T,39F,47T|
+|D03|100|5000.01|True|0.5|48 → 70|37T,39F,47T|
 |D04|100|5000|True|0|50 → 70|37T,39F,47F|
-|D05|600|5001|False|6|56 → 70|37F,54T,55T|
+|D05|600|5000.01|False|6|56 → 70|37F,54T,55T|
 |D06|600|5000|False|3|58 → 70|37F,54T,55F|
-|D07|500|10001|False|2.5|62 → 70|37F,54F,61T|
+|D07|500|10000.01|False|2.5|62 → 70|37F,54F,61T|
 |D08|500|10000|False|0|64 → 70|37F,54F,61F|
+|D09|100.01|5000.01|True|1.0001|42 → 70|37T,39T,41T|
+|D10|500.01|10000.01|False|5.0001|56 → 70|37F,54T,55T|
 
 ### Transfer bucket
 
@@ -89,7 +93,9 @@ The transfer test and CSV originate from the team’s `test_transfer` branch (co
 
 ## 3. Results and coverage
 
-Local execution on December 5, 2026 using Temurin 11.0.33 and Maven. Baseline: 3 tests passed. After additions: **33 tests, 16 passed, 17 failed, 0 errors, 0 skipped**. The 30 new cases comprise 13 passes and 17 fault-revealing failures. The informational Maven run tolerated the expected assertion failures. `mvn -B checkstyle:check` passes with zero violations. JaCoCo generated coverage during the same run. GitHub Actions independently confirmed **33 executed, 16 passed, 17 failed, 0 errors, and 0 skipped**. The [PR #2 coverage comment](https://github.com/bkarpala/CS4472_group16_a2/pull/2#issuecomment-7445007278) reports whole-project coverage of **112/1,054 lines (10.63%)** and **61/182 branches (33.52%)**, with **364/4,058 instructions (8.97%)**.
+The December 5, 2026 local Java 11 run executed **35 tests with 18 passes and 17 failures**, with zero errors or skips. Deposit accounted for 10 tests, with nine passes and the D04 failure. The informational Maven run completed and generated JaCoCo coverage. Checkstyle reported zero violations.
+
+GitHub Actions ran the progress PR before the deposit boundary revisions. That run recorded **33 tests with 16 passes and 17 failures**, with zero errors or skips. Whole-project coverage was **112/1,054 lines (10.63%)**, **61/182 branches (33.52%)** and **364/4,058 instructions (8.97%)**. The method counts below come from the revised local run. [PR #3 coverage comment](https://github.com/bkarpala/CS4472_group16_a2/pull/3#issuecomment-7445055099)
 
 | Case | Expected | Actual | Result |
 |---|---:|---:|---|
@@ -107,6 +113,8 @@ Local execution on December 5, 2026 using Temurin 11.0.33 and Maven. Baseline: 3
 |D06|3|3|Pass|
 |D07|2.5|2.5|Pass|
 |D08|0|0|Pass|
+|D09|1.0001|1.0001|Pass|
+|D10|5.0001|5.0001|Pass|
 |T01|0.05|0.5|Fail|
 |T02|0.025|0.25|Fail|
 |T03|0.25|2.5|Fail|
@@ -131,8 +139,7 @@ Local execution on December 5, 2026 using Temurin 11.0.33 and Maven. Baseline: 3
 | Transfer | 33/33 (100%) | 30/30 (100%) |
 | FeesCalculator including constructor | 62/62 (100%) | 54/54 (100%) |
 
-This is target-class coverage, not whole-application coverage. JaCoCo line/branch coverage supports, but does not by itself prove, the slice/DU/basis-path arguments above. The method and class figures in this table come from the local JaCoCo report.
-
+This is target-class coverage, not whole-application coverage. JaCoCo line/branch coverage supports, but does not by itself prove, the slice/DU/basis-path arguments above.
 
 ## 4. Fault localization
 
@@ -152,4 +159,4 @@ Missing at baseline: the three structurally justified test buckets, analysis/rep
 
 GitHub connector audit: main is protected with lint/tests required; dev reports protected=false. Exact main review count and stale-review policy are not verified. Configure dev protection and verify both branches require team-size-minus-one reviews and dismiss stale approvals. Team size and Brightspace submission are not inferable from repository contents.
 
-Only PR #1 (“Add CI workflow”) existed at audit time: merged dev → main, no phase label, no report. It is not evidence of a completed Assignment 2 submission. Remaining: review this work with teammates, merge approved progress PR into dev, open/review/merge the graded phase:tests PR into main using the template, and submit links on Brightspace. The supplied deadline was December 4, 2026; this audit is December 5. Confirm the course's handling of submission timing; do not represent a new PR as opened before the deadline.
+PR #3 merged the initial tests and report into `dev` on December 5, 2026 with the `phase:tests` label. PR #1 merged the CI workflow into `main` on December 3. The graded `dev` → `main` PR for the tests and report is still pending, along with teammate review, merge, and submission of the links on Brightspace. The posted deadline was December 4, 2026. [Progress PR #3](https://github.com/bkarpala/CS4472_group16_a2/pull/3)
