@@ -89,7 +89,7 @@ The transfer test and CSV originate from the team’s `test_transfer` branch (co
 
 ## 3. Results and coverage
 
-Local execution on December 5, 2026 using Temurin 11.0.33 and Maven. Baseline: 3 tests passed. After additions: **33 tests, 16 passed, 17 failed, 0 errors, 0 skipped**. The 30 new cases comprise 13 passes and 17 fault-revealing failures. The informational Maven run tolerated the expected assertion failures. `mvn -B checkstyle:check` passes with zero violations. JaCoCo generated coverage during the same run. These are local results, not PR CI evidence.
+Local execution on December 5, 2026 using Temurin 11.0.33 and Maven. Baseline: 3 tests passed. After additions: **33 tests, 16 passed, 17 failed, 0 errors, 0 skipped**. The 30 new cases comprise 13 passes and 17 fault-revealing failures. The informational Maven run tolerated the expected assertion failures. `mvn -B checkstyle:check` passes with zero violations. JaCoCo generated coverage during the same run. GitHub Actions independently confirmed **33 executed, 16 passed, 17 failed, 0 errors, and 0 skipped**. The [PR #2 coverage comment](https://github.com/bkarpala/CS4472_group16_a2/pull/2#issuecomment-7445007278) reports whole-project coverage of **112/1,054 lines (10.63%)** and **61/182 branches (33.52%)**, with **364/4,058 instructions (8.97%)**.
 
 | Case | Expected | Actual | Result |
 |---|---:|---:|---|
@@ -131,7 +131,7 @@ Local execution on December 5, 2026 using Temurin 11.0.33 and Maven. Baseline: 3
 | Transfer | 33/33 (100%) | 30/30 (100%) |
 | FeesCalculator including constructor | 62/62 (100%) | 54/54 (100%) |
 
-This is target-class coverage, not whole-application coverage. JaCoCo line/branch coverage supports, but does not by itself prove, the slice/DU/basis-path arguments above. Reconcile these figures with the progress PR coverage comment before final submission.
+This is target-class coverage, not whole-application coverage. JaCoCo line/branch coverage supports, but does not by itself prove, the slice/DU/basis-path arguments above. The method and class figures in this table come from the local JaCoCo report.
 
 
 ## 4. Fault localization
@@ -152,4 +152,4 @@ Missing at baseline: the three structurally justified test buckets, analysis/rep
 
 GitHub connector audit: main is protected with lint/tests required; dev reports protected=false. Exact main review count and stale-review policy are not verified. Configure dev protection and verify both branches require team-size-minus-one reviews and dismiss stale approvals. Team size and Brightspace submission are not inferable from repository contents.
 
-Only PR #1 (“Add CI workflow”) existed at audit time: merged dev → main, no phase label, no report. It is not evidence of a completed Assignment 2 submission. Remaining: review this work with teammates, run labeled progress PR CI and quote its actual coverage, merge approved progress PR into dev, open/review/merge the graded phase:tests PR into main using the template, and submit links on Brightspace. The supplied deadline was December 4, 2026; this audit is December 5. Confirm the course's handling of submission timing; do not represent a new PR as opened before the deadline.
+Only PR #1 (“Add CI workflow”) existed at audit time: merged dev → main, no phase label, no report. It is not evidence of a completed Assignment 2 submission. Remaining: review this work with teammates, merge approved progress PR into dev, open/review/merge the graded phase:tests PR into main using the template, and submit links on Brightspace. The supplied deadline was December 4, 2026; this audit is December 5. Confirm the course's handling of submission timing; do not represent a new PR as opened before the deadline.
