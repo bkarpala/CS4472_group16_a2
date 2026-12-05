@@ -38,7 +38,7 @@ Nodes are line-numbered predicates and rate assignments, plus entry, multiply (1
 |126|127|129|
 |132|133|135|
 
-Entry flows to 79. There are 15 binary decisions, hence cyclomatic complexity V(G) = 15 + 1 = 16. With the nodes defined above, N = 35 and E = 49, so E − N + 2 = 16. T01–T16 are a basis: each contains a distinct leaf-assignment edge absent from every other path, establishing independence, and all 16 are feasible. Each full path starts at entry and ends at exit; those two nodes are omitted from the table for brevity.
+The transfer test and CSV originate from the team’s `test_transfer` branch (commit `6a32995`). T11’s expected fee was corrected to $0.50 because 1% of $50 is $0.50. Entry flows to 79. There are 15 binary decisions, hence cyclomatic complexity V(G) = 15 + 1 = 16. With the nodes defined above, N = 35 and E = 49, so E − N + 2 = 16. T01–T16 are a basis: each contains a distinct leaf-assignment edge absent from every other path, establishing independence, and all 16 are feasible. Each full path starts at entry and ends at exit; those two nodes are omitted from the table for brevity.
 
 ## 2. Test-case tables
 
@@ -70,26 +70,26 @@ Entry flows to 79. There are 15 binary decisions, hence cyclomatic complexity V(
 
 | ID | Amount | From balance | To balance | Student | Expected fee | Rate definition | Basis path |
 |---|---:|---:|---:|---|---:|---:|---|
-|T01|80|800|800|True|0.08|83|79T,80T,81T,82T,83,142,144|
-|T02|80|800|1000|True|0.04|85|79T,80T,81T,82F,85,142,144|
-|T03|80|1000|800|True|0.4|89|79T,80T,81F,88T,89,142,144|
-|T04|80|1000|1000|True|0.2|91|79T,80T,81F,88F,91,142,144|
-|T05|200|800|800|True|0.1|97|79T,80F,95T,96T,97,142,144|
-|T06|200|800|1000|True|0.05|99|79T,80F,95T,96F,99,142,144|
-|T07|200|1000|800|True|0.5|103|79T,80F,95F,102T,103,142,144|
-|T08|200|1000|1000|True|0.25|105|79T,80F,95F,102F,105,142,144|
-|T09|80|800|800|False|0.16|113|79F,110T,111T,112T,113,142,144|
-|T10|80|800|1000|False|0.08|115|79F,110T,111T,112F,115,142,144|
-|T11|80|1000|800|False|0.8|119|79F,110T,111F,118T,119,142,144|
-|T12|80|1000|1000|False|0.4|121|79F,110T,111F,118F,121,142,144|
-|T13|200|800|800|False|0.2|127|79F,110F,125T,126T,127,142,144|
-|T14|200|800|1000|False|0.1|129|79F,110F,125T,126F,129,142,144|
-|T15|200|1000|800|False|1.0|133|79F,110F,125F,132T,133,142,144|
-|T16|200|1000|1000|False|0.5|135|79F,110F,125F,132F,135,142,144|
+|T01|50|500|500|true|0.05|83|79T,80T,81T,82T,83,142,144|
+|T02|50|500|2000|true|0.025|85|79T,80T,81T,82F,85,142,144|
+|T03|50|2000|500|true|0.25|89|79T,80T,81F,88T,89,142,144|
+|T04|50|2000|2000|true|0.125|91|79T,80T,81F,88F,91,142,144|
+|T05|200|500|500|true|0.1|97|79T,80F,95T,96T,97,142,144|
+|T06|200|500|2000|true|0.05|99|79T,80F,95T,96F,99,142,144|
+|T07|200|2000|500|true|0.5|103|79T,80F,95F,102T,103,142,144|
+|T08|200|2000|2000|true|0.25|105|79T,80F,95F,102F,105,142,144|
+|T09|50|500|500|false|0.1|113|79F,110T,111T,112T,113,142,144|
+|T10|50|500|2000|false|0.05|115|79F,110T,111T,112F,115,142,144|
+|T11|50|2000|500|false|0.5|119|79F,110T,111F,118T,119,142,144|
+|T12|50|2000|2000|false|0.25|121|79F,110T,111F,118F,121,142,144|
+|T13|200|500|500|false|0.2|127|79F,110F,125T,126T,127,142,144|
+|T14|200|500|2000|false|0.1|129|79F,110F,125T,126F,129,142,144|
+|T15|200|2000|500|false|1|133|79F,110F,125F,132T,133,142,144|
+|T16|200|2000|2000|false|0.5|135|79F,110F,125F,132F,135,142,144|
 
 ## 3. Results and coverage
 
-Local execution on December 5, 2026 using Temurin 11.0.33 and Maven. Baseline: 3 tests passed. After additions: **33 tests, 16 passed, 17 failed, 0 errors, 0 skipped**. The 30 new cases comprise 13 passes and 17 fault-revealing failures. Strict `mvn -B test` correctly exits nonzero. `mvn -B checkstyle:check` passes with zero violations. Coverage was generated explicitly after the failing strict run with `mvn -B jacoco:report`. These are local results, not PR CI evidence.
+Local execution on December 5, 2026 using Temurin 11.0.33 and Maven. Baseline: 3 tests passed. After additions: **33 tests, 16 passed, 17 failed, 0 errors, 0 skipped**. The 30 new cases comprise 13 passes and 17 fault-revealing failures. The informational Maven run tolerated the expected assertion failures. `mvn -B checkstyle:check` passes with zero violations. JaCoCo generated coverage during the same run. These are local results, not PR CI evidence.
 
 | Case | Expected | Actual | Result |
 |---|---:|---:|---|
@@ -107,21 +107,21 @@ Local execution on December 5, 2026 using Temurin 11.0.33 and Maven. Baseline: 3
 |D06|3|3|Pass|
 |D07|2.5|2.5|Pass|
 |D08|0|0|Pass|
-|T01|0.08|0.8|Fail|
-|T02|0.04|0.4|Fail|
-|T03|0.4|4.0|Fail|
-|T04|0.2|2.0|Fail|
+|T01|0.05|0.5|Fail|
+|T02|0.025|0.25|Fail|
+|T03|0.25|2.5|Fail|
+|T04|0.125|1.25|Fail|
 |T05|0.1|1.0|Fail|
 |T06|0.05|0.5|Fail|
 |T07|0.5|5.0|Fail|
 |T08|0.25|2.5|Fail|
-|T09|0.16|1.6|Fail|
-|T10|0.08|0.8|Fail|
-|T11|0.8|8.0|Fail|
-|T12|0.4|4.0|Fail|
+|T09|0.1|1.0|Fail|
+|T10|0.05|0.5|Fail|
+|T11|0.5|5.0|Fail|
+|T12|0.25|2.5|Fail|
 |T13|0.2|2.0|Fail|
 |T14|0.1|1.0|Fail|
-|T15|1.0|10.0|Fail|
+|T15|1|10.0|Fail|
 |T16|0.5|11.0|Fail|
 
 | JaCoCo scope | Covered lines | Covered branches |
