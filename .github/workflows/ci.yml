@@ -2,7 +2,7 @@ name: CI
 
 on:
   pull_request:
-    branches: [main]
+    branches: [main, dev]
     types: [opened, synchronize, reopened, labeled, unlabeled, ready_for_review]
   push:
     branches: [dev]
