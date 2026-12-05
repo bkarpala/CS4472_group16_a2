@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>BankDeposit.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">atm</a> &gt; <a href="index.source.html" class="el_package">bank.transactions</a> &gt; <span class="el_source">BankDeposit.java</span></div><h1>BankDeposit.java</h1><pre class="source lang-java linenums">package bank.transactions;
+
+import bank.db.DBHandler;
+import bank.exceptions.CardNotFoundException;
+import bank.exceptions.UnsuccessfulBalanceUpdate;
+import bank.exceptions.UserNotFoundException;
+import bank.transactions.utils.AccountType;
+import bank.transactions.utils.TransactionData;
+import bank.transactions.utils.TransactionResult;
+import bank.utils.FeesCalculator;
+
+public class BankDeposit extends BankTransaction {
+
+	public BankDeposit(FeesCalculator feesCalculator, DBHandler dbHandler) {
+<span class="nc" id="L15">		super(feesCalculator, dbHandler);</span>
+<span class="nc" id="L16">	}</span>
+
+	@Override
+	public TransactionResult perform(TransactionData data) {
+<span class="nc" id="L20">		String cardNumber = data.getCardNumber();</span>
+<span class="nc" id="L21">		AccountType to = data.getAccounts()[0];</span>
+<span class="nc" id="L22">		double amount = data.getAmount();</span>
+		
+		String user;
+		boolean isStudent;
+		try {
+<span class="nc" id="L27">			user = dbHandler.getCardOwner(cardNumber);</span>
+<span class="nc" id="L28">		} catch (CardNotFoundException e) {</span>
+<span class="nc" id="L29">			return new TransactionResult(false, &quot;Card number not found.&quot;, 0.0, null);</span>
+<span class="nc" id="L30">		}</span>
+		double balance;
+		try {
+<span class="nc" id="L33">			balance = dbHandler.getBalance(user, to);</span>
+<span class="nc" id="L34">			isStudent = dbHandler.isStudent(user);</span>
+<span class="nc" id="L35">		} catch (UserNotFoundException e) {</span>
+<span class="nc" id="L36">			return new TransactionResult(false, &quot;User not found.&quot;, 0.0, null);</span>
+<span class="nc" id="L37">		}</span>
+		
+<span class="nc" id="L39">		double interest = feesCalculator.calculateDepositInterest(amount, balance, isStudent);</span>
+<span class="nc" id="L40">		double newAmount = balance + amount - interest;</span>
+		try {
+<span class="nc" id="L42">			dbHandler.setBalance(user, to, newAmount);</span>
+<span class="nc" id="L43">		} catch (UnsuccessfulBalanceUpdate e) {</span>
+<span class="nc" id="L44">			return new TransactionResult(false, &quot;Unsuccessful update of account balance.&quot;, 0.0, null);</span>
+<span class="nc" id="L45">		} </span>
+		
+<span class="nc" id="L47">		double[] accountsBalances = new double[1];</span>
+<span class="nc" id="L48">		accountsBalances[0] = newAmount;</span>
+<span class="nc" id="L49">		return new TransactionResult(true, &quot;&quot;, interest, accountsBalances);</span>
+	}
+
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.11.202310140853</span></div></body></html>

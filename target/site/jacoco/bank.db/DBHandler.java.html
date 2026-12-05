@@ -1,0 +1,172 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>DBHandler.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">atm</a> &gt; <a href="index.source.html" class="el_package">bank.db</a> &gt; <span class="el_source">DBHandler.java</span></div><h1>DBHandler.java</h1><pre class="source lang-java linenums">package bank.db;
+
+import java.sql.Connection;
+import java.sql.DriverManager;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.sql.Statement;
+
+import bank.exceptions.CardNotFoundException;
+import bank.exceptions.UnsuccessfulBalanceUpdate;
+import bank.exceptions.UserNotFoundException;
+import bank.transactions.utils.AccountType;
+
+public class DBHandler {
+	
+	private Connection conn;
+	
+<span class="nc" id="L18">	public DBHandler() {</span>
+<span class="nc" id="L19">		createDatabase();</span>
+<span class="nc" id="L20">	}</span>
+	
+	public String getCardOwner(String cardNumber) throws CardNotFoundException {
+<span class="nc" id="L23">		String query = &quot;SELECT username FROM cards WHERE card = '&quot; + cardNumber + &quot;';&quot;;</span>
+<span class="nc" id="L24">		ResultSet rs = executeQuery(query);</span>
+		try {
+<span class="nc bnc" id="L26" title="All 2 branches missed.">			if (rs.next()) {</span>
+<span class="nc" id="L27">				String username = rs.getString(&quot;username&quot;);</span>
+<span class="nc" id="L28">				return username;</span>
+			} else {
+<span class="nc" id="L30">				throw new CardNotFoundException();</span>
+			}
+<span class="nc" id="L32">		} catch (SQLException e) {</span>
+<span class="nc" id="L33">			throw new CardNotFoundException();</span>
+		}
+	}
+	
+	public double getBalance(String user, AccountType type) throws UserNotFoundException {
+<span class="nc" id="L38">		String query = &quot;SELECT balance FROM accounts WHERE username = '&quot; + user + &quot;' AND type = '&quot; + type.ordinal() + &quot;';&quot;;</span>
+<span class="nc" id="L39">		ResultSet rs = executeQuery(query);</span>
+		try {
+<span class="nc bnc" id="L41" title="All 2 branches missed.">			if (rs.next()) {</span>
+<span class="nc" id="L42">				double balance = rs.getDouble(&quot;balance&quot;);</span>
+<span class="nc" id="L43">				return balance;</span>
+			} else {
+<span class="nc" id="L45">				throw new UserNotFoundException();</span>
+			}
+<span class="nc" id="L47">		} catch (SQLException e) {</span>
+<span class="nc" id="L48">			throw new UserNotFoundException();</span>
+		}
+	}
+	
+	public void setBalance(String user, AccountType type, double balance) throws UnsuccessfulBalanceUpdate {
+<span class="nc" id="L53">		String query = String.format(</span>
+				&quot;REPLACE INTO accounts(username, type, balance) VALUES ('%s', '%d', %f);&quot;,
+<span class="nc" id="L55">				user, type.ordinal(), balance);</span>
+		
+<span class="nc" id="L57">		boolean balanceSet = executeUpdate(query);</span>
+		
+<span class="nc bnc" id="L59" title="All 2 branches missed.">		if (!balanceSet) {</span>
+<span class="nc" id="L60">			throw new UnsuccessfulBalanceUpdate();</span>
+		}
+		
+<span class="nc" id="L63">	}</span>
+	
+	public boolean isStudent(String user) throws UserNotFoundException {
+<span class="nc" id="L66">		String query = &quot;SELECT student FROM clients WHERE username = '&quot; + user + &quot;';&quot;;</span>
+<span class="nc" id="L67">		ResultSet rs = executeQuery(query);</span>
+		try {
+<span class="nc bnc" id="L69" title="All 2 branches missed.">			if (rs.next()) {</span>
+<span class="nc" id="L70">				boolean isStudent = rs.getBoolean(&quot;student&quot;);</span>
+<span class="nc" id="L71">				return isStudent;</span>
+			} else {
+<span class="nc" id="L73">				throw new UserNotFoundException();</span>
+			}
+<span class="nc" id="L75">		} catch (SQLException e) {</span>
+<span class="nc" id="L76">			throw new UserNotFoundException();</span>
+		}
+	}
+	
+	public char[] getPIN(String user) throws UserNotFoundException {
+<span class="nc" id="L81">		String query = &quot;SELECT pin FROM cards WHERE username = '&quot; + user + &quot;';&quot;;</span>
+<span class="nc" id="L82">		ResultSet rs = executeQuery(query);</span>
+		try {
+<span class="nc bnc" id="L84" title="All 2 branches missed.">			if (rs.next()) {</span>
+<span class="nc" id="L85">				String pin = rs.getString(&quot;pin&quot;);</span>
+<span class="nc" id="L86">				return pin.toCharArray();</span>
+			} else {
+<span class="nc" id="L88">				throw new UserNotFoundException();</span>
+			}
+<span class="nc" id="L90">		} catch (SQLException e) {</span>
+<span class="nc" id="L91">			throw new UserNotFoundException();</span>
+		}
+	}
+	
+	private void createDatabase() {
+<span class="nc" id="L96">		String url = &quot;jdbc:sqlite:bank.db&quot;;</span>
+
+		try {
+<span class="nc" id="L99">			conn = DriverManager.getConnection(url);</span>
+<span class="nc" id="L100">			Statement stmt = conn.createStatement();</span>
+<span class="nc" id="L101">			createTables(stmt);</span>
+<span class="nc" id="L102">		} catch (SQLException e) {</span>
+<span class="nc" id="L103">			System.out.println(&quot;SQLite Database creation: &quot; + e.getMessage());</span>
+<span class="nc" id="L104">		}</span>
+<span class="nc" id="L105">	}</span>
+
+	private void createTables(Statement stmt) throws SQLException {
+<span class="nc bnc" id="L108" title="All 2 branches missed.">		if (conn != null) {</span>
+			String createTable;
+
+			// Create table for clients
+<span class="nc" id="L112">			createTable = &quot;CREATE TABLE IF NOT EXISTS clients (\n&quot; </span>
+										+ &quot; username text NOT NULL,\n&quot;
+										+ &quot; first text NOT NULL,\n&quot; 
+										+ &quot; last text NOT NULL,\n&quot; 
+										+ &quot; student integer,\n&quot; 
+										+ &quot; PRIMARY KEY(username)&quot; 
+						+ &quot;);&quot;;
+<span class="nc" id="L119">			stmt.execute(createTable);</span>
+
+			// Create table for accounts
+<span class="nc" id="L122">			createTable = &quot;CREATE TABLE IF NOT EXISTS accounts (\n&quot; </span>
+										+ &quot; username text NOT NULL,\n&quot;
+										+ &quot; type integer,\n&quot; 
+										+ &quot; balance real,\n&quot; 
+										+ &quot; PRIMARY KEY(username, type)&quot; 
+						+ &quot;);&quot;;
+<span class="nc" id="L128">			stmt.execute(createTable);</span>
+			
+			// Create table for cards
+<span class="nc" id="L131">			createTable = &quot;CREATE TABLE IF NOT EXISTS cards (\n&quot; </span>
+										+ &quot; card text NOT NULL,\n&quot;
+										+ &quot; username text NOT NULL,\n&quot;
+										+ &quot; pin text NOT NULL,\n&quot; 
+										+ &quot; PRIMARY KEY(card)&quot; 
+						+ &quot;);&quot;;
+			
+			
+<span class="nc" id="L139">			stmt.execute(createTable);</span>
+		}
+<span class="nc" id="L141">	}</span>
+	
+	private ResultSet executeQuery(String query) {
+		Statement stmt;
+		ResultSet rs;
+		
+		try {
+<span class="nc" id="L148">			stmt = conn.createStatement();</span>
+<span class="nc" id="L149">			rs = stmt.executeQuery(query);</span>
+<span class="nc" id="L150">		} catch (SQLException e) {</span>
+<span class="nc" id="L151">			e.printStackTrace();</span>
+<span class="nc" id="L152">			return null;</span>
+<span class="nc" id="L153">		}</span>
+
+<span class="nc" id="L155">		return rs;</span>
+	}
+	
+	private boolean executeUpdate(String query) {
+		Statement stmt;
+		try {
+<span class="nc" id="L161">			stmt = conn.createStatement();</span>
+<span class="nc" id="L162">			stmt.executeUpdate(query);</span>
+
+<span class="nc" id="L164">		} catch (SQLException e) {</span>
+<span class="nc" id="L165">			e.printStackTrace();</span>
+<span class="nc" id="L166">			return false;</span>
+<span class="nc" id="L167">		}</span>
+
+<span class="nc" id="L169">		return true;</span>
+	}
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.11.202310140853</span></div></body></html>

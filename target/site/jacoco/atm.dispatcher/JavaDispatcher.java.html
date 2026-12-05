@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>JavaDispatcher.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">atm</a> &gt; <a href="index.source.html" class="el_package">atm.dispatcher</a> &gt; <span class="el_source">JavaDispatcher.java</span></div><h1>JavaDispatcher.java</h1><pre class="source lang-java linenums">package atm.dispatcher;
+
+import atm.session.transactions.ATMTransaction;
+import bank.BankFacade;
+import bank.transactions.utils.AccountType;
+import bank.transactions.utils.TransactionData;
+import bank.transactions.utils.TransactionResult;
+import bank.transactions.utils.TransactionType;
+
+public class JavaDispatcher implements MessageDispatcher {
+	private BankFacade bankFacade;
+
+	public JavaDispatcher(BankFacade bankFacade) {
+<span class="nc" id="L14">		super();</span>
+<span class="nc" id="L15">		this.bankFacade = bankFacade;</span>
+<span class="nc" id="L16">	}</span>
+
+	public boolean checkCredentials(String cardNumber, char[] pin) {
+<span class="nc" id="L19">		return bankFacade.checkCredentials(cardNumber, pin);</span>
+	}
+
+	public TransactionResult performTransaction(String cardNumber, char[] pin, ATMTransaction transaction) {
+<span class="nc" id="L23">		TransactionType transactionType = transaction.getTransactionType();</span>
+		TransactionResult result;
+		
+		AccountType[] accounts;
+<span class="nc bnc" id="L27" title="All 4 branches missed.">		switch (transactionType) {</span>
+		case Withdrawal:
+<span class="nc" id="L29">			accounts = new AccountType[1];</span>
+<span class="nc" id="L30">			accounts[0] = transaction.getFromAccount();</span>
+<span class="nc" id="L31">			break;</span>
+		case Deposit:
+<span class="nc" id="L33">			accounts = new AccountType[1];</span>
+<span class="nc" id="L34">			accounts[0] = transaction.getToAccount();</span>
+<span class="nc" id="L35">			break;</span>
+		case Transfer:
+<span class="nc" id="L37">			accounts = new AccountType[2];</span>
+<span class="nc" id="L38">			accounts[0] = transaction.getFromAccount();</span>
+<span class="nc" id="L39">			accounts[1] = transaction.getToAccount();</span>
+<span class="nc" id="L40">			break;</span>
+		default:
+<span class="nc" id="L42">			accounts = null;</span>
+		}
+		
+<span class="nc" id="L45">		double amount = transaction.getAmount();</span>
+<span class="nc" id="L46">		TransactionData bankTransaction = new TransactionData(cardNumber, pin, transactionType, accounts, amount);</span>
+<span class="nc" id="L47">		result = bankFacade.performTransaction(bankTransaction);</span>
+		
+<span class="nc" id="L49">		return result;</span>
+	}
+
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.11.202310140853</span></div></body></html>

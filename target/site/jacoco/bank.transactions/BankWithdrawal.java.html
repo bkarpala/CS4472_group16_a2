@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>BankWithdrawal.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">atm</a> &gt; <a href="index.source.html" class="el_package">bank.transactions</a> &gt; <span class="el_source">BankWithdrawal.java</span></div><h1>BankWithdrawal.java</h1><pre class="source lang-java linenums">package bank.transactions;
+
+import java.util.Calendar;
+
+import bank.db.DBHandler;
+import bank.exceptions.CardNotFoundException;
+import bank.exceptions.UnsuccessfulBalanceUpdate;
+import bank.exceptions.UserNotFoundException;
+import bank.transactions.utils.AccountType;
+import bank.transactions.utils.TransactionData;
+import bank.transactions.utils.TransactionResult;
+import bank.utils.FeesCalculator;
+
+public class BankWithdrawal extends BankTransaction {
+
+	public BankWithdrawal(FeesCalculator feesCalculator, DBHandler dbHandler) {
+<span class="nc" id="L17">		super(feesCalculator, dbHandler);</span>
+<span class="nc" id="L18">	}</span>
+
+	@Override
+	public TransactionResult perform(TransactionData data) {
+<span class="nc" id="L22">		String cardNumber = data.getCardNumber();</span>
+<span class="nc" id="L23">		AccountType from = data.getAccounts()[0];</span>
+<span class="nc" id="L24">		double amount = data.getAmount();</span>
+<span class="nc" id="L25">		int dayOfWeek = Calendar.getInstance().get(Calendar.DAY_OF_WEEK);</span>
+		
+		String user;
+		boolean isStudent;
+		try {
+<span class="nc" id="L30">			user = dbHandler.getCardOwner(cardNumber);</span>
+<span class="nc" id="L31">		} catch (CardNotFoundException e) {</span>
+<span class="nc" id="L32">			return new TransactionResult(false, &quot;Card number not found.&quot;, 0.0, null);</span>
+<span class="nc" id="L33">		}</span>
+		double balance;
+		try {
+<span class="nc" id="L36">			balance = dbHandler.getBalance(user, from);</span>
+<span class="nc" id="L37">			isStudent = dbHandler.isStudent(user);</span>
+<span class="nc" id="L38">		} catch (UserNotFoundException e) {</span>
+<span class="nc" id="L39">			return new TransactionResult(false, &quot;User not found.&quot;, 0.0, null);</span>
+<span class="nc" id="L40">		}</span>
+		
+<span class="nc" id="L42">		double fees = feesCalculator.calculateWithdrawalFee(amount, balance, isStudent, dayOfWeek);</span>
+		
+<span class="nc" id="L44">		double amountRequired = amount - fees;</span>
+		
+		TransactionResult result;
+<span class="nc" id="L47">		double newAmount = balance - amountRequired;</span>
+<span class="nc bnc" id="L48" title="All 2 branches missed.">		if (newAmount &gt; 0) {</span>
+			try {
+<span class="nc" id="L50">				dbHandler.setBalance(user, from, balance - amountRequired);</span>
+<span class="nc" id="L51">			} catch (UnsuccessfulBalanceUpdate e) {</span>
+<span class="nc" id="L52">				return new TransactionResult(false, &quot;Unsuccessful update of account balance.&quot;, 0.0, null);</span>
+<span class="nc" id="L53">			}</span>
+<span class="nc" id="L54">			double[] accountsBalances = new double[1];</span>
+<span class="nc" id="L55">			accountsBalances[0] = newAmount;</span>
+<span class="nc" id="L56">			result = new TransactionResult(true, &quot;&quot;, fees, accountsBalances);</span>
+<span class="nc" id="L57">		} else {</span>
+<span class="nc" id="L58">			result = new TransactionResult(false, &quot;Insufficient funds.&quot;, 0.0, null);</span>
+		}
+		
+<span class="nc" id="L61">		return result;</span>
+	}
+
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.11.202310140853</span></div></body></html>

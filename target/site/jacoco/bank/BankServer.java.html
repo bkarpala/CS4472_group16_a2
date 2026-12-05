@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>BankServer.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">atm</a> &gt; <a href="index.source.html" class="el_package">bank</a> &gt; <span class="el_source">BankServer.java</span></div><h1>BankServer.java</h1><pre class="source lang-java linenums">package bank;
+
+import java.io.IOException;
+import java.net.InetSocketAddress;
+
+import com.sun.net.httpserver.HttpServer;
+
+import bank.db.DBHandler;
+import bank.transactions.BankDeposit;
+import bank.transactions.BankTransaction;
+import bank.transactions.BankTransfer;
+import bank.transactions.BankWithdrawal;
+import bank.utils.FeesCalculator;
+
+public class BankServer {
+	private BankHandler handler;
+	
+	public BankServer(BankFacade facade) {
+<span class="nc" id="L19">		super();</span>
+<span class="nc" id="L20">		this.handler = new BankHandler(facade);</span>
+<span class="nc" id="L21">	}</span>
+
+	public void start() {
+<span class="nc" id="L24">		int port = 9000;</span>
+		HttpServer server;
+		try {
+<span class="nc" id="L27">			server = HttpServer.create(new InetSocketAddress(&quot;localhost&quot;, port), 0);</span>
+<span class="nc" id="L28">			System.out.println(&quot;server started at &quot; + server.getAddress());</span>
+<span class="nc" id="L29">			server.createContext(&quot;/performTransaction&quot;, handler::performTransaction);</span>
+<span class="nc" id="L30">			server.createContext(&quot;/checkCredentials&quot;, handler::checkCredentials);</span>
+<span class="nc" id="L31">			server.setExecutor(null);</span>
+<span class="nc" id="L32">			server.start();</span>
+<span class="nc" id="L33">		} catch (IOException e) {</span>
+			// TODO Auto-generated catch block
+<span class="nc" id="L35">			e.printStackTrace();</span>
+<span class="nc" id="L36">		}</span>
+<span class="nc" id="L37">	}</span>
+
+	public static void main(String[] args) {
+<span class="nc" id="L40">		FeesCalculator feesCalculator = new FeesCalculator();</span>
+<span class="nc" id="L41">		DBHandler dbHandler = new DBHandler();</span>
+<span class="nc" id="L42">		BankTransaction withdrawal = new BankWithdrawal(feesCalculator, dbHandler);</span>
+<span class="nc" id="L43">		BankTransaction deposit = new BankDeposit(feesCalculator, dbHandler);</span>
+<span class="nc" id="L44">		BankTransaction transfer = new BankTransfer(feesCalculator, dbHandler);</span>
+<span class="nc" id="L45">		BankFacade facade = new BankFacade(dbHandler, withdrawal, deposit, transfer);</span>
+<span class="nc" id="L46">		BankServer server = new BankServer(facade);</span>
+<span class="nc" id="L47">		server.start();</span>
+
+<span class="nc" id="L49">	}</span>
+
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.11.202310140853</span></div></body></html>

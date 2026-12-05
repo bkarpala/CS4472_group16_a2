@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>BankTransfer.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">atm</a> &gt; <a href="index.source.html" class="el_package">bank.transactions</a> &gt; <span class="el_source">BankTransfer.java</span></div><h1>BankTransfer.java</h1><pre class="source lang-java linenums">package bank.transactions;
+
+import bank.db.DBHandler;
+import bank.exceptions.CardNotFoundException;
+import bank.exceptions.UnsuccessfulBalanceUpdate;
+import bank.exceptions.UserNotFoundException;
+import bank.transactions.utils.AccountType;
+import bank.transactions.utils.TransactionData;
+import bank.transactions.utils.TransactionResult;
+import bank.utils.FeesCalculator;
+
+public class BankTransfer extends BankTransaction {
+
+	public BankTransfer(FeesCalculator feesCalculator, DBHandler dbHandler) {
+<span class="nc" id="L15">		super(feesCalculator, dbHandler);</span>
+<span class="nc" id="L16">	}</span>
+
+	@Override
+	public TransactionResult perform(TransactionData data) {
+		TransactionResult result;
+		
+<span class="nc" id="L22">		String cardNumber = data.getCardNumber();</span>
+<span class="nc" id="L23">		AccountType from = data.getAccounts()[0];</span>
+<span class="nc" id="L24">		AccountType to = data.getAccounts()[1];</span>
+<span class="nc" id="L25">		double amount = data.getAmount();</span>
+		
+		String user;
+		try {
+<span class="nc" id="L29">			user = dbHandler.getCardOwner(cardNumber);</span>
+<span class="nc" id="L30">		} catch (CardNotFoundException e) {</span>
+<span class="nc" id="L31">			return new TransactionResult(false, &quot;Card number not found.&quot;, 0.0, null);</span>
+<span class="nc" id="L32">		}</span>
+		
+		double fromBalance, toBalance;
+		boolean isStudent;
+		try {
+<span class="nc" id="L37">			fromBalance = dbHandler.getBalance(user, from);</span>
+<span class="nc" id="L38">			toBalance = dbHandler.getBalance(user, to);</span>
+<span class="nc" id="L39">			isStudent = dbHandler.isStudent(user);</span>
+<span class="nc" id="L40">		} catch (UserNotFoundException e) {</span>
+<span class="nc" id="L41">			return new TransactionResult(false, &quot;User not found.&quot;, 0.0, null);</span>
+<span class="nc" id="L42">		}</span>
+		
+<span class="nc" id="L44">		double fees = feesCalculator.calculateTransferFee(amount, fromBalance, toBalance, isStudent);</span>
+<span class="nc" id="L45">		double amountRequired = amount + fees;</span>
+<span class="nc" id="L46">		double newFromAmount = fromBalance - amountRequired;</span>
+<span class="nc" id="L47">		double newToAmount = toBalance + amount - fees;</span>
+<span class="nc bnc" id="L48" title="All 2 branches missed.">		if (newFromAmount &gt;= 0) {</span>
+			try {
+<span class="nc" id="L50">				dbHandler.setBalance(user, from, newToAmount);</span>
+<span class="nc" id="L51">				dbHandler.setBalance(user, to, newFromAmount);</span>
+<span class="nc" id="L52">			} catch (UnsuccessfulBalanceUpdate e) {</span>
+<span class="nc" id="L53">				return new TransactionResult(false, &quot;User not found.&quot;, 0.0, null);</span>
+<span class="nc" id="L54">			}</span>
+			
+<span class="nc" id="L56">			double[] accountsBalances = new double[2];</span>
+<span class="nc" id="L57">			accountsBalances[0] = newFromAmount;</span>
+<span class="nc" id="L58">			accountsBalances[1] = newToAmount;</span>
+<span class="nc" id="L59">			result = new TransactionResult(true, &quot;&quot;, fees, accountsBalances);</span>
+<span class="nc" id="L60">		} else {</span>
+<span class="nc" id="L61">			result = new TransactionResult(false, &quot;Insufficient funds.&quot;, 0.0, null);</span>
+		}
+		
+<span class="nc" id="L64">		return result;</span>
+	}
+
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.11.202310140853</span></div></body></html>

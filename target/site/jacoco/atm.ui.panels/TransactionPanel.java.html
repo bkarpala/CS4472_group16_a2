@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>TransactionPanel.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">atm</a> &gt; <a href="index.source.html" class="el_package">atm.ui.panels</a> &gt; <span class="el_source">TransactionPanel.java</span></div><h1>TransactionPanel.java</h1><pre class="source lang-java linenums">package atm.ui.panels;
+
+import java.awt.FlowLayout;
+import java.awt.GridBagLayout;
+import java.awt.event.ActionEvent;
+import java.awt.event.ActionListener;
+
+import javax.swing.ButtonGroup;
+import javax.swing.JButton;
+import javax.swing.JLabel;
+import javax.swing.JPanel;
+import javax.swing.JRadioButton;
+import javax.swing.border.EmptyBorder;
+
+import atm.ATM;
+import bank.transactions.utils.TransactionType;
+
+public class TransactionPanel extends SubPanel implements ActionListener {
+	JRadioButton withdrawal, deposit, transfer;
+	
+	public TransactionPanel(ATM atm) {
+<span class="nc" id="L22">		super(atm);</span>
+<span class="nc" id="L23">		this.setLayout(new GridBagLayout());</span>
+<span class="nc" id="L24">		this.setBorder(new EmptyBorder(2,2,2,2));</span>
+		
+<span class="nc" id="L26">		JPanel panel = new JPanel(new FlowLayout());</span>
+<span class="nc" id="L27">		JLabel message = new JLabel(&quot;Choose transaction type: &quot;);</span>
+<span class="nc" id="L28">		withdrawal = new JRadioButton(&quot;Withdrawal&quot;);</span>
+<span class="nc" id="L29">		withdrawal.addActionListener(this);</span>
+<span class="nc" id="L30">		deposit = new JRadioButton(&quot;Deposit&quot;);</span>
+<span class="nc" id="L31">		deposit.addActionListener(this);</span>
+<span class="nc" id="L32">		transfer = new JRadioButton(&quot;Transfer&quot;);</span>
+<span class="nc" id="L33">		transfer.addActionListener(this);</span>
+		
+<span class="nc" id="L35">		ButtonGroup transactionGroup = new ButtonGroup();</span>
+<span class="nc" id="L36">		transactionGroup.add(withdrawal);</span>
+<span class="nc" id="L37">		transactionGroup.add(deposit);</span>
+<span class="nc" id="L38">		transactionGroup.add(transfer);</span>
+		
+<span class="nc" id="L40">		JButton cancel = new JButton(&quot;Cancel&quot;);</span>
+<span class="nc" id="L41">		cancel.setActionCommand(&quot;cancel&quot;);</span>
+<span class="nc" id="L42">		cancel.addActionListener(this);</span>
+		
+<span class="nc" id="L44">		panel.add(message);</span>
+<span class="nc" id="L45">		panel.add(withdrawal);</span>
+<span class="nc" id="L46">		panel.add(deposit);</span>
+<span class="nc" id="L47">		panel.add(transfer);</span>
+		
+<span class="nc" id="L49">		this.add(panel);</span>
+<span class="nc" id="L50">		this.add(cancel);</span>
+		
+<span class="nc" id="L52">	}</span>
+
+	public void actionPerformed(ActionEvent e) {
+<span class="nc bnc" id="L55" title="All 2 branches missed.">		if (&quot;cancel&quot;.equals(e.getActionCommand())) {</span>
+<span class="nc" id="L56">			withdrawal.setSelected(false);</span>
+<span class="nc" id="L57">			deposit.setSelected(false);</span>
+<span class="nc" id="L58">			transfer.setSelected(false);</span>
+			
+<span class="nc" id="L60">			atm.endSession();</span>
+		} else {
+			TransactionType type;
+<span class="nc bnc" id="L63" title="All 2 branches missed.">			if (withdrawal.isSelected()) {</span>
+<span class="nc" id="L64">				type = TransactionType.Withdrawal;</span>
+<span class="nc bnc" id="L65" title="All 2 branches missed.">			} else if (deposit.isSelected()) {</span>
+<span class="nc" id="L66">				type = TransactionType.Deposit;</span>
+			} else {
+<span class="nc" id="L68">				type = TransactionType.Transfer;</span>
+			}
+
+<span class="nc" id="L71">			atm.setTransaction(type);</span>
+
+<span class="nc" id="L73">			withdrawal.setSelected(false);</span>
+<span class="nc" id="L74">			deposit.setSelected(false);</span>
+<span class="nc" id="L75">			transfer.setSelected(false);</span>
+		}
+<span class="nc" id="L77">	}</span>
+
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.11.202310140853</span></div></body></html>

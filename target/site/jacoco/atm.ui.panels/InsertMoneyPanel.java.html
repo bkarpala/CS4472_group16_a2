@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>InsertMoneyPanel.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">atm</a> &gt; <a href="index.source.html" class="el_package">atm.ui.panels</a> &gt; <span class="el_source">InsertMoneyPanel.java</span></div><h1>InsertMoneyPanel.java</h1><pre class="source lang-java linenums">package atm.ui.panels;
+
+import java.awt.Color;
+import java.awt.GridLayout;
+import java.awt.Label;
+import java.awt.event.ActionEvent;
+import java.awt.event.ActionListener;
+
+import javax.swing.JButton;
+import javax.swing.JLabel;
+import javax.swing.JPanel;
+import javax.swing.JTextField;
+import javax.swing.border.EmptyBorder;
+
+import atm.ATM;
+import atm.exceptions.InvalidAmountException;
+
+public class InsertMoneyPanel extends SubPanel implements ActionListener{
+	private JTextField input50, input20, input10, input5;
+	private Label error;
+
+	public InsertMoneyPanel(ATM atm) {
+<span class="nc" id="L23">		super(atm);</span>
+<span class="nc" id="L24">		this.setLayout(new GridLayout(0,1));</span>
+<span class="nc" id="L25">		this.setBorder(new EmptyBorder(2,2,2,2));</span>
+		
+<span class="nc" id="L27">		JLabel message1 = new JLabel(&quot;A real ATM would allow you to insert money.&quot;);</span>
+<span class="nc" id="L28">		JLabel message2 = new JLabel(&quot;For simulation purposes insert amount of notes.&quot;);</span>
+		
+<span class="nc" id="L30">		JPanel moneyPanel = new JPanel(new GridLayout(0, 2));</span>
+<span class="nc" id="L31">		JLabel message50 = new JLabel(&quot;# of 50s: &quot;);</span>
+<span class="nc" id="L32">		input50 = new JTextField(15);</span>
+<span class="nc" id="L33">		JLabel message20 = new JLabel(&quot;# of 20s: &quot;);</span>
+<span class="nc" id="L34">		input20 = new JTextField(15);</span>
+<span class="nc" id="L35">		JLabel message10 = new JLabel(&quot;# of 10s: &quot;);</span>
+<span class="nc" id="L36">		input10 = new JTextField(15);</span>
+<span class="nc" id="L37">		JLabel message5 = new JLabel(&quot;# of 5s: &quot;);</span>
+<span class="nc" id="L38">		input5 = new JTextField(15);</span>
+<span class="nc" id="L39">		moneyPanel.add(message50);</span>
+<span class="nc" id="L40">		moneyPanel.add(input50);</span>
+<span class="nc" id="L41">		moneyPanel.add(message20);</span>
+<span class="nc" id="L42">		moneyPanel.add(input20);</span>
+<span class="nc" id="L43">		moneyPanel.add(message10);</span>
+<span class="nc" id="L44">		moneyPanel.add(input10);</span>
+<span class="nc" id="L45">		moneyPanel.add(message5);</span>
+<span class="nc" id="L46">		moneyPanel.add(input5);</span>
+		
+<span class="nc" id="L48">		JButton ok = new JButton(&quot;OK&quot;);</span>
+<span class="nc" id="L49">		ok.setActionCommand(&quot;ok&quot;);</span>
+<span class="nc" id="L50">		ok.addActionListener(this);</span>
+<span class="nc" id="L51">		JButton cancel = new JButton(&quot;Cancel&quot;);</span>
+<span class="nc" id="L52">		cancel.setActionCommand(&quot;cancel&quot;);</span>
+<span class="nc" id="L53">		cancel.addActionListener(this);</span>
+		
+<span class="nc" id="L55">		error = new Label(&quot;&quot;, Label.CENTER);</span>
+<span class="nc" id="L56">        error.setForeground(Color.RED);</span>
+<span class="nc" id="L57">        error.setVisible(false);</span>
+
+<span class="nc" id="L59">		this.add(message1,JLabel.CENTER);</span>
+<span class="nc" id="L60">		this.add(message2,JLabel.CENTER);</span>
+<span class="nc" id="L61">		this.add(moneyPanel);</span>
+<span class="nc" id="L62">		this.add(ok);</span>
+<span class="nc" id="L63">		this.add(cancel);</span>
+<span class="nc" id="L64">		this.add(error);</span>
+<span class="nc" id="L65">	}</span>
+
+	public void actionPerformed(ActionEvent e) {
+<span class="nc bnc" id="L68" title="All 2 branches missed.">		if (&quot;cancel&quot;.equals(e.getActionCommand())) {</span>
+<span class="nc" id="L69">			input50.setText(&quot;&quot;);</span>
+<span class="nc" id="L70">			input20.setText(&quot;&quot;);</span>
+<span class="nc" id="L71">			input10.setText(&quot;&quot;);</span>
+<span class="nc" id="L72">			input5.setText(&quot;&quot;);</span>
+			
+<span class="nc" id="L74">			atm.endSession();</span>
+		} else {
+		
+			try {
+<span class="nc" id="L78">				String n50Text = input50.getText();</span>
+<span class="nc bnc" id="L79" title="All 2 branches missed.">				int n50 = &quot;&quot;.equals(n50Text) ? 0 : Integer.parseInt(n50Text);</span>
+<span class="nc" id="L80">				String n20Text = input20.getText();</span>
+<span class="nc bnc" id="L81" title="All 2 branches missed.">				int n20 = &quot;&quot;.equals(n20Text) ? 0 : Integer.parseInt(n20Text);</span>
+<span class="nc" id="L82">				String n10Text = input10.getText();</span>
+<span class="nc bnc" id="L83" title="All 2 branches missed.">				int n10 = &quot;&quot;.equals(n10Text) ? 0 : Integer.parseInt(n10Text);</span>
+<span class="nc" id="L84">				String n5Text = input5.getText();</span>
+<span class="nc bnc" id="L85" title="All 2 branches missed.">				int n5 = &quot;&quot;.equals(n5Text) ? 0 : Integer.parseInt(n5Text);</span>
+<span class="nc" id="L86">				int amount = 50 * n50 + 20 * n20 + 10 * n10 + 5 * n5;</span>
+<span class="nc" id="L87">				atm.insertMoney(amount);</span>
+<span class="nc" id="L88">			} catch (NumberFormatException nfe) {</span>
+<span class="nc" id="L89">				error.setText(&quot;Please use numbers in integer format.&quot;);</span>
+<span class="nc" id="L90">				error.setVisible(true);</span>
+<span class="nc" id="L91">			} catch (InvalidAmountException iae) {</span>
+<span class="nc" id="L92">				error.setText(&quot;Incorrect amount of notes. Try again.&quot;);</span>
+<span class="nc" id="L93">				error.setVisible(true);</span>
+<span class="nc" id="L94">			}</span>
+
+<span class="nc" id="L96">			input50.setText(&quot;&quot;);</span>
+<span class="nc" id="L97">			input20.setText(&quot;&quot;);</span>
+<span class="nc" id="L98">			input10.setText(&quot;&quot;);</span>
+<span class="nc" id="L99">			input5.setText(&quot;&quot;);</span>
+		}
+<span class="nc" id="L101">	}</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.11.202310140853</span></div></body></html>

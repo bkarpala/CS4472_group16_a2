@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>FormatChecker.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">atm</a> &gt; <a href="index.source.html" class="el_package">atm.utils</a> &gt; <span class="el_source">FormatChecker.java</span></div><h1>FormatChecker.java</h1><pre class="source lang-java linenums">package atm.utils;
+
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
+import atm.exceptions.InvalidCardNumberException;
+import atm.exceptions.InvalidPinFormatException;
+
+<span class="fc" id="L9">public class FormatChecker {</span>
+
+	public void checkCardFormat(String card) throws InvalidCardNumberException {
+<span class="nc" id="L12">		String regex = &quot;^(?:(?&lt;visa&gt;4[0-9]{12}(?:[0-9]{3})?)|&quot; + </span>
+					   &quot;(?&lt;mastercard&gt;5[1-5][0-9]{14})|&quot; + 
+					   &quot;(?&lt;discover&gt;6(?:011|5[0-9]{2})[0-9]{12})|&quot; + 
+					   &quot;(?&lt;amex&gt;3[47][0-9]{13})|&quot; + 
+					   &quot;(?&lt;diners&gt;3(?:0[0-5]|[68][0-9])?[0-9]{11})|&quot; + 
+					   &quot;(?&lt;jcb&gt;(?:2131|1800|35[0-9]{3})[0-9]{11}))$&quot;;
+
+<span class="nc" id="L19">		Pattern pattern = Pattern.compile(regex);</span>
+
+		// Strip all hyphens
+<span class="nc" id="L22">		card = card.replaceAll(&quot;-&quot;, &quot;&quot;);</span>
+
+		// Match the card
+<span class="nc" id="L25">		Matcher matcher = pattern.matcher(card);</span>
+
+<span class="nc bnc" id="L27" title="All 2 branches missed.">		if (!matcher.matches()) {</span>
+<span class="nc" id="L28">			throw new InvalidCardNumberException();</span>
+		}
+<span class="nc" id="L30">	}</span>
+	
+	public void checkPinFormat(char[] pin) throws InvalidPinFormatException {
+<span class="pc bpc" id="L33" title="1 of 2 branches missed.">		if (pin.length == 4) {</span>
+<span class="fc bfc" id="L34" title="All 2 branches covered.">			for (int i = 0; i &lt; 4; i++) {</span>
+<span class="pc bpc" id="L35" title="2 of 4 branches missed.">				if ((pin[i] &lt; '0') || (pin[i] &gt;= '9')) {</span>
+<span class="nc" id="L36">					throw new InvalidPinFormatException();</span>
+				}
+			}
+		} else {
+<span class="nc" id="L40">			throw new InvalidPinFormatException();</span>
+		}
+<span class="fc" id="L42">	}</span>
+
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.11.202310140853</span></div></body></html>

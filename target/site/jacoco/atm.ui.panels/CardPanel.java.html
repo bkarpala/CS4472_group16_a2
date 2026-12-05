@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>CardPanel.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">atm</a> &gt; <a href="index.source.html" class="el_package">atm.ui.panels</a> &gt; <span class="el_source">CardPanel.java</span></div><h1>CardPanel.java</h1><pre class="source lang-java linenums">/*
+ * ATM Example system - file BillsPanel.java    
+ *
+ * copyright (c) 2001 - Russell C. Bjork
+ *
+ */
+ 
+package atm.ui.panels;
+
+import java.awt.Color;
+import java.awt.Font;
+import java.awt.GridLayout;
+import java.awt.Label;
+import java.awt.Panel;
+import java.awt.TextField;
+import java.awt.event.ActionEvent;
+import java.awt.event.ActionListener;
+
+
+import atm.ATM;
+import atm.exceptions.InvalidCardNumberException;
+
+/** The GUI panel that simulates the reading of the ATM card's magnetic stripe
+ *  by asking the user to enter the number
+ */
+public class CardPanel extends SubPanel implements ActionListener{
+	
+	/** The field into which the card number is to be entered
+     */
+    private TextField cardNumberField;
+    
+    private Label error;
+    
+    /** Constructor
+     */
+    public CardPanel(ATM atm) {
+<span class="nc" id="L37">    	super(atm);</span>
+<span class="nc" id="L38">        setLayout(new GridLayout(0, 1, 0, 0));</span>
+<span class="nc" id="L39">        setFont(new Font(&quot;Monospaced&quot;, Font.PLAIN, 14));</span>
+        
+<span class="nc" id="L41">        add(new Label(&quot;A real ATM would have a magnetic&quot;,</span>
+                      Label.CENTER));
+<span class="nc" id="L43">        add(new Label(&quot;stripe reader to read the card&quot;,</span>
+                      Label.CENTER));
+<span class="nc" id="L45">        add(new Label(&quot;For purposes of the simulation,&quot;,</span>
+                      Label.CENTER));
+<span class="nc" id="L47">        add(new Label(&quot;please enter the card number manually.&quot;,</span>
+                      Label.CENTER));
+<span class="nc" id="L49">        add(new Label(&quot;Then press RETURN&quot;,</span>
+                      Label.CENTER));
+<span class="nc" id="L51">        add(new Label(&quot;(An invalid integer or an integer not&quot;,</span>
+                      Label.CENTER));
+<span class="nc" id="L53">        add(new Label(&quot;greater than zero will be treated as&quot;,</span>
+                      Label.CENTER));
+<span class="nc" id="L55">        add(new Label(&quot;an unreadable card)&quot;,</span>
+                      Label.CENTER));
+        
+<span class="nc" id="L58">        error = new Label(&quot;Incorrect Card Number. Try again.&quot;, Label.CENTER);</span>
+<span class="nc" id="L59">        error.setForeground(Color.RED);</span>
+<span class="nc" id="L60">        error.setVisible(false);</span>
+        
+<span class="nc" id="L62">        add(error);</span>
+        
+<span class="nc" id="L64">        cardNumberField = new TextField(30);</span>
+<span class="nc" id="L65">        cardNumberField.addActionListener(this);</span>
+<span class="nc" id="L66">        Panel cardNumberPanel = new Panel();</span>
+<span class="nc" id="L67">        cardNumberPanel.add(cardNumberField);</span>
+<span class="nc" id="L68">        add(cardNumberPanel);</span>
+<span class="nc" id="L69">    }</span>
+
+
+	public void actionPerformed(ActionEvent e) {
+<span class="nc" id="L73">		String card = cardNumberField.getText();</span>
+
+        try
+        {
+<span class="nc" id="L77">            atm.checkCardNumber(card);</span>
+        }
+<span class="nc" id="L79">        catch(InvalidCardNumberException icne)</span>
+        {
+<span class="nc" id="L81">            error.setVisible(true);</span>
+<span class="nc" id="L82">        }</span>
+<span class="nc" id="L83">        cardNumberField.setText(&quot;&quot;);</span>
+<span class="nc" id="L84">	}</span>
+
+    
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.11.202310140853</span></div></body></html>
